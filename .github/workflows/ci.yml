@@ -27,7 +27,9 @@ jobs:
       - name: Run OWASP Dependency-Check (NVD feed)
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: ./gradlew dependencyCheckAnalyze
+        # The dependency-check plugin invokes Task.project at execution time, which the
+        # Gradle configuration cache rejects, so the scan runs without it.
+        run: ./gradlew dependencyCheckAnalyze --no-configuration-cache
       - name: Upload dependency report
         uses: actions/upload-artifact@v4
         with:
