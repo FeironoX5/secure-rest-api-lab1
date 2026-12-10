@@ -1,7 +1,7 @@
 plugins {
     id("org.springframework.boot") version "3.5.6"
     id("io.spring.dependency-management") version "1.1.7"
-    id("org.owasp.dependencycheck") version "12.1.3"
+    id("org.owasp.dependencycheck") version "13.0.0"
     java
 }
 
@@ -34,7 +34,16 @@ tasks.withType<JavaCompile>().configureEach {
 
 dependencyCheck {
     val nvdApiKey = System.getenv("NVD_API_KEY")
-    if (!nvdApiKey.isNullOrBlank()) {
+    if (nvdApiKey.isNullOrBlank()) {
+        logger.warn("NVD_API_KEY is not set: NVD feed updates will be rate-limited and slow")
+    } else {
         nvd.apiKey = nvdApiKey
     }
+    // Dependency-Check >= 12.2.2 widens the NVD reference URL column. Earlier 12.1.x
+    // builds crashed on long CVE-2026 reference URLs ("Value too long for column URL
+    // CHARACTER VARYING(1000)") and could never finish the feed update.
+    nvd.validForHours = 24
+    // Report-only posture: the scan publishes findings to the artifact but does not fail
+    // the build on transitive CVEs that cannot be patched inside this project. Findings
+    // are triaged manually from the report (app/build/reports/dependency-check).
 }

@@ -24,7 +24,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       - name: Build application
         run: ./gradlew build
-      - name: Run OWASP Dependency-Check
+      - name: Run OWASP Dependency-Check (NVD feed)
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: ./gradlew dependencyCheckAnalyze
@@ -32,7 +32,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dependency-check-report
-          path: app/build/reports/dependency-check-report.*
+          path: app/build/reports/dependency-check/*
           if-no-files-found: error
 
   codeql:
